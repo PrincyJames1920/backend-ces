@@ -127,7 +127,7 @@ class AuthControllerIT {
 
   @Test
   @DisplayName("US-001 AC-005 AC-006 AC-007: /me and /logout enforce Bearer token lifecycle")
-  void shouldEnforceBearerTokenLifecycleAcrossMeAndLogout() throws Exception {
+  void shouldEnforceBearerTokenLifecycleWhenCallingMeAndLogout() throws Exception {
     mockMvc
         .perform(get("/api/v1/auth/me"))
         .andExpect(status().isUnauthorized())
@@ -171,6 +171,20 @@ class AuthControllerIT {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
         .andExpect(jsonPath("$.errors").isArray())
+        .andExpect(jsonPath("$.correlationId").isNotEmpty());
+  }
+
+  @Test
+  @DisplayName("US-001 AC-008: Malformed JSON returns 400 ProblemDetail with correlationId")
+  void shouldReturn400ProblemDetailWhenRequestBodyMalformed() throws Exception {
+    mockMvc
+        .perform(
+            post("/api/v1/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{malformed-json"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.status").value(400))
+        .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
         .andExpect(jsonPath("$.correlationId").isNotEmpty());
   }
 }

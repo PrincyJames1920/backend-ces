@@ -23,7 +23,7 @@ class ActuatorAndCorrelationIT {
 
   @Test
   @DisplayName("US-001 AC-009: GET /actuator/health returns UP unauthenticated")
-  void shouldReturnHealthUpWithoutAuthentication() throws Exception {
+  void shouldReturnHealthUpWhenUnauthenticated() throws Exception {
     mockMvc
         .perform(get("/actuator/health"))
         .andExpect(status().isOk())
@@ -32,7 +32,7 @@ class ActuatorAndCorrelationIT {
 
   @Test
   @DisplayName("US-001 AC-008: OpenAPI /v3/api-docs and /swagger-ui.html are unauthenticated")
-  void shouldPermitSwaggerAndOpenApiRoutesWithoutAuthentication() throws Exception {
+  void shouldPermitSwaggerAndOpenApiRoutesWhenUnauthenticated() throws Exception {
     mockMvc.perform(get("/v3/api-docs")).andExpect(status().isOk());
     mockMvc.perform(get("/swagger-ui.html")).andExpect(status().is3xxRedirection());
     mockMvc.perform(get("/swagger-ui/index.html")).andExpect(status().isOk());
@@ -40,7 +40,7 @@ class ActuatorAndCorrelationIT {
 
   @Test
   @DisplayName("US-001 AC-008: X-Correlation-Id is generated when absent and echoed when present")
-  void shouldGenerateOrPropagateCorrelationIdHeader() throws Exception {
+  void shouldGenerateOrPropagateCorrelationIdWhenHeaderAbsentOrPresent() throws Exception {
     MvcResult generatedResult =
         mockMvc
             .perform(get("/api/v1/auth/config"))

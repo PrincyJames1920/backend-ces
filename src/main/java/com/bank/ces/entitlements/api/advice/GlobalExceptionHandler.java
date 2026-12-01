@@ -13,9 +13,13 @@ import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /** Maps domain, validation, and unexpected exceptions to RFC 9457 {@link ProblemDetail}. */
 @RestControllerAdvice
@@ -70,6 +74,46 @@ public class GlobalExceptionHandler {
             request);
     problem.setProperty("errors", fieldErrors);
     return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(problem);
+  }
+
+  @ExceptionHandler(HttpMessageNotReadableException.class)
+  public ResponseEntity<ProblemDetail> handleUnreadableBody(
+      HttpMessageNotReadableException ex, HttpServletRequest request) {
+    log.warn("Malformed request body on {}: {}", request.getRequestURI(), ex.getMessage());
+    return buildProblem(
+        HttpStatus.BAD_REQUEST,
+        "Bad Request",
+        "Malformed or unreadable request body",
+        "VALIDATION_ERROR",
+        request);
+  }
+
+  @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+  public ResponseEntity<ProblemDetail> handleMethodNotSupported(
+      HttpRequestMethodNotSupportedException ex, HttpServletRequest request) {
+    return buildProblem(
+        HttpStatus.METHOD_NOT_ALLOWED,
+        "Method Not Allowed",
+        ex.getMessage(),
+        "METHOD_NOT_ALLOWED",
+        request);
+  }
+
+  @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+  public ResponseEntity<ProblemDetail> handleMediaTypeNotSupported(
+      HttpMediaTypeNotSupportedException ex, HttpServletRequest request) {
+    return buildProblem(
+        HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+        "Unsupported Media Type",
+        ex.getMessage(),
+        "UNSUPPORTED_MEDIA_TYPE",
+        request);
+  }
+
+  @ExceptionHandler(NoResourceFoundException.class)
+  public ResponseEntity<ProblemDetail> handleNoResourceFound(
+      NoResourceFoundException ex, HttpServletRequest request) {
+    return buildProblem(HttpStatus.NOT_FOUND, "Not Found", ex.getMessage(), "NOT_FOUND", request);
   }
 
   @ExceptionHandler(Exception.class)

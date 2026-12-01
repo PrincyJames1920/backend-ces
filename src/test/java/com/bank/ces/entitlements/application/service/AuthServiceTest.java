@@ -123,7 +123,7 @@ class AuthServiceTest {
 
   @Test
   @DisplayName("US-001 AC-005 AC-006 AC-007: getCurrentUser and signOut manage session lifecycle")
-  void shouldResolveCurrentUserAndInvalidateOnSignOut() {
+  void shouldResolveCurrentUserAndInvalidateSessionWhenSignedOut() {
     AuthService authService = createAuthService(true);
     AuthResult result = authService.signInSso("corr-1");
 
