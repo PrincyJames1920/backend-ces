@@ -1,0 +1,12 @@
+[
+  {
+    "clientId": "qualia",
+    "clientName": "Qualia",
+    "channels": ["Qualia Shield"]
+  },
+  {
+    "clientId": "softpro",
+    "clientName": "SoftPro",
+    "channels": ["SoftPro"]
+  }
+]

@@ -1,0 +1,100 @@
+package com.bank.ces.entitlements.application.service;
+
+import com.bank.ces.entitlements.domain.model.AuditEvent;
+import com.bank.ces.entitlements.domain.model.AuditEventType;
+import com.bank.ces.entitlements.domain.repository.AuditRepository;
+import java.time.Clock;
+import java.util.Map;
+import java.util.UUID;
+
+/** Application service responsible for creating and persisting immutable audit events. */
+public class AuditService {
+
+  private final AuditRepository auditRepository;
+  private final Clock clock;
+
+  /**
+   * Constructs an AuditService.
+   *
+   * @param auditRepository append-only audit repository
+   * @param clock injected time provider
+   */
+  public AuditService(AuditRepository auditRepository, Clock clock) {
+    this.auditRepository = auditRepository;
+    this.clock = clock;
+  }
+
+  /**
+   * Records a successful sign-in audit event.
+   *
+   * @param correlationId request correlation UUID
+   * @param actor user display name
+   * @param method authentication method ("SSO" or "ADMIN")
+   * @return recorded audit event
+   */
+  public AuditEvent recordSignInSuccess(String correlationId, String actor, String method) {
+    AuditEvent event =
+        new AuditEvent(
+            UUID.randomUUID().toString(),
+            correlationId,
+            clock.instant(),
+            actor,
+            AuditEventType.SIGN_IN,
+            method,
+            "Success",
+            null,
+            null,
+            Map.of());
+    return auditRepository.save(event);
+  }
+
+  /**
+   * Records a failed sign-in audit event.
+   *
+   * @param correlationId request correlation UUID
+   * @param submittedUsername submitted username actor
+   * @param method authentication method ("ADMIN")
+   * @return recorded audit event
+   */
+  public AuditEvent recordSignInFailure(
+      String correlationId, String submittedUsername, String method) {
+    String actor =
+        submittedUsername == null || submittedUsername.isBlank() ? "unknown" : submittedUsername;
+    AuditEvent event =
+        new AuditEvent(
+            UUID.randomUUID().toString(),
+            correlationId,
+            clock.instant(),
+            actor,
+            AuditEventType.SIGN_IN,
+            method,
+            "Failed",
+            null,
+            null,
+            Map.of("reason", "Invalid username or password"));
+    return auditRepository.save(event);
+  }
+
+  /**
+   * Records a successful sign-out audit event.
+   *
+   * @param correlationId request correlation UUID
+   * @param actor user display name
+   * @return recorded audit event
+   */
+  public AuditEvent recordSignOut(String correlationId, String actor) {
+    AuditEvent event =
+        new AuditEvent(
+            UUID.randomUUID().toString(),
+            correlationId,
+            clock.instant(),
+            actor,
+            AuditEventType.SIGN_OUT,
+            null,
+            "Success",
+            null,
+            null,
+            Map.of());
+    return auditRepository.save(event);
+  }
+}

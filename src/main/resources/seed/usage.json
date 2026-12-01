@@ -1,0 +1,14 @@
+[
+  {
+    "accountNumber": "1234",
+    "usedToday": 240000.00
+  },
+  {
+    "accountNumber": "4567",
+    "usedToday": 0.00
+  },
+  {
+    "accountNumber": "8901",
+    "usedToday": 0.00
+  }
+]

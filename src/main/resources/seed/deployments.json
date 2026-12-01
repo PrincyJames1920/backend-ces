@@ -1,0 +1,10 @@
+[
+  {
+    "deploymentId": "D1234",
+    "name": "Production Primary Cluster"
+  },
+  {
+    "deploymentId": "D5678",
+    "name": "Production Secondary Cluster"
+  }
+]

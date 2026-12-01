@@ -1,0 +1,35 @@
+[
+  {
+    "id": "1234-RTP",
+    "client": "Qualia",
+    "accountNumber": "1234",
+    "channel": "Qualia Shield",
+    "productEligibility": ["RTP-Send"],
+    "paymentType": "RTP",
+    "perTxnLimit": 25000.00,
+    "dailyLimit": 250000.00,
+    "deploymentId": "D1234"
+  },
+  {
+    "id": "4567-RTP",
+    "client": "Qualia",
+    "accountNumber": "4567",
+    "channel": "Qualia Shield",
+    "productEligibility": ["RTP-Send", "RTP-Receive"],
+    "paymentType": "RTP",
+    "perTxnLimit": 20000.00,
+    "dailyLimit": 750000.00,
+    "deploymentId": "D1234"
+  },
+  {
+    "id": "8901-RTP",
+    "client": "SoftPro",
+    "accountNumber": "8901",
+    "channel": "SoftPro",
+    "productEligibility": ["RTP-Send"],
+    "paymentType": "RTP",
+    "perTxnLimit": 2500.00,
+    "dailyLimit": 250000.00,
+    "deploymentId": null
+  }
+]

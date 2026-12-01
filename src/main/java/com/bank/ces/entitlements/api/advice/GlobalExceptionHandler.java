@@ -1,0 +1,103 @@
+package com.bank.ces.entitlements.api.advice;
+
+import com.bank.ces.entitlements.domain.exception.AdminFallbackDisabledException;
+import com.bank.ces.entitlements.domain.exception.NotFoundException;
+import com.bank.ces.entitlements.domain.exception.UnauthorizedException;
+import jakarta.servlet.http.HttpServletRequest;
+import java.net.URI;
+import java.util.List;
+import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+/** Maps domain, validation, and unexpected exceptions to RFC 9457 {@link ProblemDetail}. */
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+  private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+  private static final String CORRELATION_ID_KEY = "correlationId";
+
+  @ExceptionHandler(UnauthorizedException.class)
+  public ResponseEntity<ProblemDetail> handleUnauthorized(
+      UnauthorizedException ex, HttpServletRequest request) {
+    log.warn("Unauthorized request on {}: {}", request.getRequestURI(), ex.getMessage());
+    return buildProblem(
+        HttpStatus.UNAUTHORIZED, "Unauthorized", ex.getMessage(), ex.getCode(), request);
+  }
+
+  @ExceptionHandler(AdminFallbackDisabledException.class)
+  public ResponseEntity<ProblemDetail> handleAdminFallbackDisabled(
+      AdminFallbackDisabledException ex, HttpServletRequest request) {
+    log.warn("Admin fallback login rejected on {}: {}", request.getRequestURI(), ex.getMessage());
+    return buildProblem(HttpStatus.FORBIDDEN, "Forbidden", ex.getMessage(), ex.getCode(), request);
+  }
+
+  @ExceptionHandler(NotFoundException.class)
+  public ResponseEntity<ProblemDetail> handleNotFound(
+      NotFoundException ex, HttpServletRequest request) {
+    return buildProblem(HttpStatus.NOT_FOUND, "Not Found", ex.getMessage(), ex.getCode(), request);
+  }
+
+  @ExceptionHandler(MethodArgumentNotValidException.class)
+  public ResponseEntity<ProblemDetail> handleValidation(
+      MethodArgumentNotValidException ex, HttpServletRequest request) {
+    List<Map<String, String>> fieldErrors =
+        ex.getBindingResult().getFieldErrors().stream()
+            .map(
+                err ->
+                    Map.of(
+                        "field",
+                        err.getField(),
+                        "message",
+                        err.getDefaultMessage() == null
+                            ? "Invalid value"
+                            : err.getDefaultMessage()))
+            .toList();
+
+    ProblemDetail problem =
+        createProblemDetail(
+            HttpStatus.BAD_REQUEST,
+            "Validation Error",
+            "Request validation failed",
+            "VALIDATION_ERROR",
+            request);
+    problem.setProperty("errors", fieldErrors);
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(problem);
+  }
+
+  @ExceptionHandler(Exception.class)
+  public ResponseEntity<ProblemDetail> handleUnexpected(Exception ex, HttpServletRequest request) {
+    log.error("Unhandled error on {}", request.getRequestURI(), ex);
+    return buildProblem(
+        HttpStatus.INTERNAL_SERVER_ERROR,
+        "Internal Server Error",
+        "An unexpected error occurred",
+        "INTERNAL_ERROR",
+        request);
+  }
+
+  private ResponseEntity<ProblemDetail> buildProblem(
+      HttpStatus status, String title, String detail, String code, HttpServletRequest request) {
+    return ResponseEntity.status(status)
+        .body(createProblemDetail(status, title, detail, code, request));
+  }
+
+  private ProblemDetail createProblemDetail(
+      HttpStatus status, String title, String detail, String code, HttpServletRequest request) {
+    ProblemDetail problem = ProblemDetail.forStatus(status);
+    problem.setType(URI.create("about:blank"));
+    problem.setTitle(title);
+    problem.setDetail(detail);
+    problem.setInstance(URI.create(request.getRequestURI()));
+    problem.setProperty("code", code);
+    problem.setProperty("correlationId", MDC.get(CORRELATION_ID_KEY));
+    return problem;
+  }
+}

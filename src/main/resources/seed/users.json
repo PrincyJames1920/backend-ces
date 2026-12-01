@@ -1,0 +1,18 @@
+[
+  {
+    "username": "user@bank.com",
+    "passwordHash": null,
+    "displayName": "Bank User",
+    "role": "Bank User",
+    "authMethod": "SSO",
+    "heldClients": ["Qualia", "SoftPro"]
+  },
+  {
+    "username": "admin@bank.com",
+    "passwordHash": "$2b$10$se3yQSEOFes2AMmmuH1qluzorLU5ZHf9SCoePBYhaacX85PboVNIO",
+    "displayName": "Admin",
+    "role": "Admin",
+    "authMethod": "PASSWORD",
+    "heldClients": ["Qualia", "SoftPro"]
+  }
+]

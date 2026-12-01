@@ -1,0 +1,47 @@
+[
+  {
+    "id": "AUD-001",
+    "relativeDaysAgo": 0,
+    "timeOffsetMinutes": -45,
+    "actor": "Bank User",
+    "eventType": "CHECK",
+    "method": null,
+    "result": "Allowed",
+    "clientId": "Qualia",
+    "accountNumber": "1234",
+    "details": {
+      "amount": 5000.00,
+      "correlationId": "8b92d6e4-4a25-4c07-9bb3-5db9d38c64a1"
+    }
+  },
+  {
+    "id": "AUD-002",
+    "relativeDaysAgo": 0,
+    "timeOffsetMinutes": -60,
+    "actor": "Bank User",
+    "eventType": "EDIT",
+    "method": null,
+    "result": "Saved",
+    "clientId": "Qualia",
+    "accountNumber": "4567",
+    "details": {
+      "oldDailyLimit": 500000.00,
+      "newDailyLimit": 750000.00
+    }
+  },
+  {
+    "id": "AUD-003",
+    "relativeDaysAgo": 1,
+    "timeOffsetMinutes": -180,
+    "actor": "SoftPro",
+    "eventType": "CHECK",
+    "method": null,
+    "result": "Denied",
+    "clientId": "SoftPro",
+    "accountNumber": "8901",
+    "details": {
+      "amount": 3000.00,
+      "reason": "Exceeds per-transaction limit ($2,500)"
+    }
+  }
+]
