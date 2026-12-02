@@ -303,7 +303,7 @@ class EntitlementValidatorTest {
   void shouldAcceptUpdateRequest() {
     Entitlement existing =
         new Entitlement(
-            "1234-RTP",
+            "ACC12345-RTP",
             "Qualia",
             "1234",
             "Qualia Shield",
@@ -330,7 +330,7 @@ class EntitlementValidatorTest {
   void shouldValidatePerTxnLimitInUpdate() {
     Entitlement existing =
         new Entitlement(
-            "1234-RTP",
+            "ACC12345-RTP",
             "Qualia",
             "1234",
             "Qualia Shield",
@@ -355,7 +355,7 @@ class EntitlementValidatorTest {
   void shouldValidateLimitRelationshipInUpdate() {
     Entitlement existing =
         new Entitlement(
-            "1234-RTP",
+            "ACC12345-RTP",
             "Qualia",
             "1234",
             "Qualia Shield",
@@ -381,7 +381,7 @@ class EntitlementValidatorTest {
   void shouldRejectUpdateWithExcessiveScalePerTxnLimit() {
     Entitlement existing =
         new Entitlement(
-            "1234-RTP",
+            "ACC12345-RTP",
             "Qualia",
             "1234",
             "Qualia Shield",

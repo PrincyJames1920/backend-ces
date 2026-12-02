@@ -56,14 +56,14 @@ class EntitlementControllerIT {
         .andExpect(jsonPath("$.totalPages").value(1))
         .andExpect(jsonPath("$.number").value(0))
         .andExpect(jsonPath("$.size").value(10))
-        .andExpect(jsonPath("$.content[0].id").value("1234-RTP"))
+        .andExpect(jsonPath("$.content[0].id").value("ACC12345-RTP"))
         .andExpect(jsonPath("$.content[0].perTxnLimit").value(25000.00))
         .andExpect(jsonPath("$.content[0].dailyLimit").value(250000.00))
         .andExpect(jsonPath("$.content[0].deploymentId").value("D1234"))
-        .andExpect(jsonPath("$.content[1].id").value("4567-RTP"))
+        .andExpect(jsonPath("$.content[1].id").value("ACC4567-RTP"))
         .andExpect(jsonPath("$.content[1].productEligibility[0]").value("RTP-Send"))
         .andExpect(jsonPath("$.content[1].productEligibility[1]").value("RTP-Receive"))
-        .andExpect(jsonPath("$.content[2].id").value("8901-RTP"))
+        .andExpect(jsonPath("$.content[2].id").value("ACC8901-RTP"))
         .andExpect(jsonPath("$.content[2].deploymentId").isEmpty());
   }
 
@@ -76,8 +76,8 @@ class EntitlementControllerIT {
         .perform(get("/api/v1/entitlements").header("Authorization", "Bearer " + qualiaOnlyToken))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.totalElements").value(2))
-        .andExpect(jsonPath("$.content[0].id").value("1234-RTP"))
-        .andExpect(jsonPath("$.content[1].id").value("4567-RTP"));
+        .andExpect(jsonPath("$.content[0].id").value("ACC12345-RTP"))
+        .andExpect(jsonPath("$.content[1].id").value("ACC4567-RTP"));
   }
 
   @Test
@@ -93,7 +93,7 @@ class EntitlementControllerIT {
                 .header("Authorization", "Bearer " + token))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.totalElements").value(1))
-        .andExpect(jsonPath("$.content[0].id").value("1234-RTP"));
+        .andExpect(jsonPath("$.content[0].id").value("ACC12345-RTP"));
 
     mockMvc
         .perform(
@@ -147,7 +147,7 @@ class EntitlementControllerIT {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.totalElements").value(3))
         .andExpect(jsonPath("$.totalPages").value(3))
-        .andExpect(jsonPath("$.content[0].id").value("8901-RTP"));
+        .andExpect(jsonPath("$.content[0].id").value("ACC8901-RTP"));
 
     mockMvc
         .perform(
@@ -155,7 +155,7 @@ class EntitlementControllerIT {
                 .param("sort", "deploymentId,asc")
                 .header("Authorization", "Bearer " + token))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.content[2].id").value("8901-RTP"));
+        .andExpect(jsonPath("$.content[2].id").value("ACC8901-RTP"));
   }
 
   @Test
@@ -230,7 +230,7 @@ class EntitlementControllerIT {
         .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
 
     mockMvc
-        .perform(get("/api/v1/entitlements/1234-RTP"))
+        .perform(get("/api/v1/entitlements/ACC12345-RTP"))
         .andExpect(status().isUnauthorized())
         .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
   }
@@ -242,9 +242,9 @@ class EntitlementControllerIT {
     int auditBefore = auditRepository.findAll().size();
 
     mockMvc
-        .perform(get("/api/v1/entitlements/1234-RTP").header("Authorization", "Bearer " + token))
+        .perform(get("/api/v1/entitlements/ACC12345-RTP").header("Authorization", "Bearer " + token))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.id").value("1234-RTP"))
+        .andExpect(jsonPath("$.id").value("ACC12345-RTP"))
         .andExpect(jsonPath("$.client").value("Qualia"))
         .andExpect(jsonPath("$.perTxnLimit").value(25000.00));
 
@@ -256,7 +256,7 @@ class EntitlementControllerIT {
     String qualiaOnlyToken = createScopedSession(List.of("Qualia"));
     mockMvc
         .perform(
-            get("/api/v1/entitlements/8901-RTP")
+            get("/api/v1/entitlements/ACC8901-RTP")
                 .header("Authorization", "Bearer " + qualiaOnlyToken))
         .andExpect(status().isNotFound())
         .andExpect(jsonPath("$.code").value("NOT_FOUND"));

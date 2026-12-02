@@ -28,7 +28,7 @@ class GetEntitlementsUseCaseTest {
 
     entitlementRepository.save(
         new Entitlement(
-            "1234-RTP",
+            "ACC12345-RTP",
             "Qualia",
             "1234",
             "Qualia Shield",
@@ -39,7 +39,7 @@ class GetEntitlementsUseCaseTest {
             "D1234"));
     entitlementRepository.save(
         new Entitlement(
-            "4567-RTP",
+            "ACC4567-RTP",
             "Qualia",
             "4567",
             "Qualia Shield",
@@ -50,7 +50,7 @@ class GetEntitlementsUseCaseTest {
             "D1234"));
     entitlementRepository.save(
         new Entitlement(
-            "8901-RTP",
+            "ACC8901-RTP",
             "SoftPro",
             "8901",
             "SoftPro",
@@ -75,7 +75,7 @@ class GetEntitlementsUseCaseTest {
     assertThat(result.size()).isEqualTo(10);
     assertThat(result.content())
         .extracting(EntitlementResponse::id)
-        .containsExactly("1234-RTP", "4567-RTP", "8901-RTP");
+        .containsExactly("ACC12345-RTP", "ACC4567-RTP", "ACC8901-RTP");
     assertThat(result.content().get(0).perTxnLimit()).isEqualByComparingTo("25000.00");
     assertThat(result.content().get(0).perTxnLimit().scale()).isEqualTo(2);
     assertThat(result.content().get(2).deploymentId()).isNull();
@@ -91,7 +91,7 @@ class GetEntitlementsUseCaseTest {
     assertThat(result.totalElements()).isEqualTo(2);
     assertThat(result.content())
         .extracting(EntitlementResponse::id)
-        .containsExactly("1234-RTP", "4567-RTP");
+        .containsExactly("ACC12345-RTP", "ACC4567-RTP");
   }
 
   @Test
@@ -113,7 +113,7 @@ class GetEntitlementsUseCaseTest {
         useCase.execute(
             new EntitlementSearchQuery("123", null, null, null, null, 0, 10),
             List.of("Qualia", "SoftPro"));
-    assertThat(byAccount.content()).extracting(EntitlementResponse::id).containsExactly("1234-RTP");
+    assertThat(byAccount.content()).extracting(EntitlementResponse::id).containsExactly("ACC12345-RTP");
 
     PagedEntitlementResponse byClient =
         useCase.execute(
@@ -121,7 +121,7 @@ class GetEntitlementsUseCaseTest {
             List.of("Qualia", "SoftPro"));
     assertThat(byClient.content())
         .extracting(EntitlementResponse::id)
-        .containsExactly("1234-RTP", "4567-RTP");
+        .containsExactly("ACC12345-RTP", "ACC4567-RTP");
   }
 
   @Test
@@ -133,7 +133,7 @@ class GetEntitlementsUseCaseTest {
             List.of("Qualia", "SoftPro"));
     assertThat(matched.content())
         .extracting(EntitlementResponse::id)
-        .containsExactly("1234-RTP", "4567-RTP");
+        .containsExactly("ACC12345-RTP", "ACC4567-RTP");
 
     PagedEntitlementResponse unknownPaymentType =
         useCase.execute(
@@ -148,7 +148,7 @@ class GetEntitlementsUseCaseTest {
             List.of("Qualia", "SoftPro"));
     assertThat(clientOnly.content())
         .extracting(EntitlementResponse::id)
-        .containsExactly("8901-RTP");
+        .containsExactly("ACC8901-RTP");
 
     PagedEntitlementResponse channelOnly =
         useCase.execute(
@@ -156,7 +156,7 @@ class GetEntitlementsUseCaseTest {
             List.of("Qualia", "SoftPro"));
     assertThat(channelOnly.content())
         .extracting(EntitlementResponse::id)
-        .containsExactly("1234-RTP", "4567-RTP");
+        .containsExactly("ACC12345-RTP", "ACC4567-RTP");
 
     PagedEntitlementResponse mismatchedClientAndChannel =
         useCase.execute(
@@ -176,7 +176,7 @@ class GetEntitlementsUseCaseTest {
             List.of("Qualia", "SoftPro"));
     assertThat(ascPage0.totalElements()).isEqualTo(3);
     assertThat(ascPage0.totalPages()).isEqualTo(3);
-    assertThat(ascPage0.content()).extracting(EntitlementResponse::id).containsExactly("8901-RTP");
+    assertThat(ascPage0.content()).extracting(EntitlementResponse::id).containsExactly("ACC8901-RTP");
 
     PagedEntitlementResponse descAll =
         useCase.execute(
@@ -184,7 +184,7 @@ class GetEntitlementsUseCaseTest {
             List.of("Qualia", "SoftPro"));
     assertThat(descAll.content())
         .extracting(EntitlementResponse::id)
-        .containsExactly("1234-RTP", "4567-RTP", "8901-RTP");
+        .containsExactly("ACC12345-RTP", "ACC4567-RTP", "ACC8901-RTP");
 
     PagedEntitlementResponse byDeployment =
         useCase.execute(
@@ -192,7 +192,7 @@ class GetEntitlementsUseCaseTest {
             List.of("Qualia", "SoftPro"));
     assertThat(byDeployment.content())
         .extracting(EntitlementResponse::id)
-        .containsExactly("1234-RTP", "4567-RTP", "8901-RTP");
+        .containsExactly("ACC12345-RTP", "ACC4567-RTP", "ACC8901-RTP");
 
     PagedEntitlementResponse byDeploymentDesc =
         useCase.execute(
@@ -200,13 +200,13 @@ class GetEntitlementsUseCaseTest {
             List.of("Qualia", "SoftPro"));
     assertThat(byDeploymentDesc.content())
         .extracting(EntitlementResponse::id)
-        .containsExactly("1234-RTP", "4567-RTP", "8901-RTP");
+        .containsExactly("ACC12345-RTP", "ACC4567-RTP", "ACC8901-RTP");
 
     PagedEntitlementResponse byProductEligibility =
         useCase.execute(
             new EntitlementSearchQuery(null, null, null, null, "productEligibility,desc", 0, 10),
             List.of("Qualia", "SoftPro"));
-    assertThat(byProductEligibility.content().get(0).id()).isEqualTo("4567-RTP");
+    assertThat(byProductEligibility.content().get(0).id()).isEqualTo("ACC4567-RTP");
   }
 
   @Test

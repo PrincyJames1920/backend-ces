@@ -23,7 +23,7 @@ class GetEntitlementByIdUseCaseTest {
     InMemoryEntitlementRepository repository = new InMemoryEntitlementRepository();
     repository.save(
         new Entitlement(
-            "1234-RTP",
+            "ACC12345-RTP",
             "Qualia",
             "1234",
             "Qualia Shield",
@@ -34,7 +34,7 @@ class GetEntitlementByIdUseCaseTest {
             "D1234"));
     repository.save(
         new Entitlement(
-            "8901-RTP",
+            "ACC8901-RTP",
             "SoftPro",
             "8901",
             "SoftPro",
@@ -49,9 +49,9 @@ class GetEntitlementByIdUseCaseTest {
   @Test
   @DisplayName("US-003 AC-030: Returns entitlement by slug when client is held")
   void shouldReturnEntitlementWhenSlugExistsAndClientHeld() {
-    EntitlementResponse response = useCase.execute("1234-RTP", List.of("Qualia", "SoftPro"));
+    EntitlementResponse response = useCase.execute("ACC12345-RTP", List.of("Qualia", "SoftPro"));
 
-    assertThat(response.id()).isEqualTo("1234-RTP");
+    assertThat(response.id()).isEqualTo("ACC12345-RTP");
     assertThat(response.client()).isEqualTo("Qualia");
     assertThat(response.perTxnLimit()).isEqualByComparingTo("25000.00");
     assertThat(response.dailyLimit()).isEqualByComparingTo("250000.00");
@@ -63,7 +63,7 @@ class GetEntitlementByIdUseCaseTest {
     assertThatThrownBy(() -> useCase.execute("9999-RTP", List.of("Qualia", "SoftPro")))
         .isInstanceOf(NotFoundException.class);
 
-    assertThatThrownBy(() -> useCase.execute("8901-RTP", List.of("Qualia")))
+    assertThatThrownBy(() -> useCase.execute("ACC8901-RTP", List.of("Qualia")))
         .isInstanceOf(NotFoundException.class);
   }
 }

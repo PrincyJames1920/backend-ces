@@ -83,7 +83,7 @@ class JsonSeedLoaderTest {
     Files.writeString(tempDir.resolve("deployments.json"), "[]");
     Files.writeString(
         tempDir.resolve("entitlements.json"),
-        "[{\"id\":\"1234-RTP\",\"client\":\"Qualia\",\"accountNumber\":\"1234\","
+        "[{\"id\":\"ACC12345-RTP\",\"client\":\"Qualia\",\"accountNumber\":\"1234\","
             + "\"channel\":\"Qualia Shield\",\"productEligibility\":[\"RTP-Send\"],"
             + "\"paymentType\":\"RTP\",\"perTxnLimit\":50000.00,\"dailyLimit\":10000.00,"
             + "\"deploymentId\":\"D1234\"}]");

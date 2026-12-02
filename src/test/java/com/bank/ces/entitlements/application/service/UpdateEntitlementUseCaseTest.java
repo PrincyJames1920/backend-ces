@@ -42,7 +42,7 @@ class UpdateEntitlementUseCaseTest {
   void shouldSuccessfullyUpdateEntitlement() {
     Entitlement existing =
         new Entitlement(
-            "1234-RTP",
+            "ACC12345-RTP",
             "Qualia",
             "1234",
             "Qualia Shield",
@@ -60,16 +60,16 @@ class UpdateEntitlementUseCaseTest {
             new BigDecimal("100000.00"),
             "D5678");
 
-    when(entitlementRepository.findById("1234-RTP")).thenReturn(Optional.of(existing));
+    when(entitlementRepository.findById("ACC12345-RTP")).thenReturn(Optional.of(existing));
     when(auditService.recordEditEntitlement(
             anyString(), anyString(), anyString(), anyString(), anyString()))
         .thenReturn(mock(AuditEvent.class));
 
     EntitlementResponse response =
-        useCase.execute("1234-RTP", request, List.of("Qualia"), "corr-123", "John Doe");
+        useCase.execute("ACC12345-RTP", request, List.of("Qualia"), "corr-123", "John Doe");
 
     assertNotNull(response);
-    assertEquals("1234-RTP", response.id());
+    assertEquals("ACC12345-RTP", response.id());
     assertEquals("Qualia", response.client());
     assertEquals("1234", response.accountNumber());
     assertEquals("New Channel", response.channel());
@@ -80,7 +80,7 @@ class UpdateEntitlementUseCaseTest {
 
     verify(entitlementRepository).save(any(Entitlement.class));
     verify(auditService)
-        .recordEditEntitlement("corr-123", "John Doe", "Qualia", "1234", "1234-RTP");
+        .recordEditEntitlement("corr-123", "John Doe", "Qualia", "1234", "ACC12345-RTP");
   }
 
   @Test
@@ -88,7 +88,7 @@ class UpdateEntitlementUseCaseTest {
   void shouldPreserveUnchangedFields() {
     Entitlement existing =
         new Entitlement(
-            "4567-RTP",
+            "ACC4567-RTP",
             "Qualia",
             "4567",
             "Qualia Shield",
@@ -101,13 +101,13 @@ class UpdateEntitlementUseCaseTest {
     UpdateEntitlementRequest request =
         new UpdateEntitlementRequest(null, null, new BigDecimal("15000.00"), null, null);
 
-    when(entitlementRepository.findById("4567-RTP")).thenReturn(Optional.of(existing));
+    when(entitlementRepository.findById("ACC4567-RTP")).thenReturn(Optional.of(existing));
     when(auditService.recordEditEntitlement(
             anyString(), anyString(), anyString(), anyString(), anyString()))
         .thenReturn(mock(AuditEvent.class));
 
     EntitlementResponse response =
-        useCase.execute("4567-RTP", request, List.of("Qualia"), "corr-123", "John Doe");
+        useCase.execute("ACC4567-RTP", request, List.of("Qualia"), "corr-123", "John Doe");
 
     assertEquals("Qualia Shield", response.channel());
     assertEquals(List.of("RTP-Send", "RTP-Receive"), response.productEligibility());
@@ -147,7 +147,7 @@ class UpdateEntitlementUseCaseTest {
   void shouldThrowForbiddenClientExceptionWhenUnauthorized() {
     Entitlement existing =
         new Entitlement(
-            "8901-RTP",
+            "ACC8901-RTP",
             "SoftPro",
             "8901",
             "SoftPro",
@@ -157,14 +157,14 @@ class UpdateEntitlementUseCaseTest {
             new BigDecimal("250000.00"),
             null);
 
-    when(entitlementRepository.findById("8901-RTP")).thenReturn(Optional.of(existing));
+    when(entitlementRepository.findById("ACC8901-RTP")).thenReturn(Optional.of(existing));
 
     ForbiddenClientException ex =
         assertThrows(
             ForbiddenClientException.class,
             () ->
                 useCase.execute(
-                    "8901-RTP",
+                    "ACC8901-RTP",
                     new UpdateEntitlementRequest(null, null, null, null, null),
                     List.of("Qualia"),
                     "corr-123",
@@ -181,7 +181,7 @@ class UpdateEntitlementUseCaseTest {
   void shouldPreserveNaturalKeyFields() {
     Entitlement existing =
         new Entitlement(
-            "1234-RTP",
+            "ACC12345-RTP",
             "Qualia",
             "1234",
             "Qualia Shield",
@@ -194,13 +194,13 @@ class UpdateEntitlementUseCaseTest {
     UpdateEntitlementRequest request =
         new UpdateEntitlementRequest("New Channel", List.of("RTP-Receive"), null, null, null);
 
-    when(entitlementRepository.findById("1234-RTP")).thenReturn(Optional.of(existing));
+    when(entitlementRepository.findById("ACC12345-RTP")).thenReturn(Optional.of(existing));
     when(auditService.recordEditEntitlement(
             anyString(), anyString(), anyString(), anyString(), anyString()))
         .thenReturn(mock(AuditEvent.class));
 
     EntitlementResponse response =
-        useCase.execute("1234-RTP", request, List.of("Qualia"), "corr-123", "John Doe");
+        useCase.execute("ACC12345-RTP", request, List.of("Qualia"), "corr-123", "John Doe");
 
     assertEquals("Qualia", response.client());
     assertEquals("1234", response.accountNumber());
@@ -214,7 +214,7 @@ class UpdateEntitlementUseCaseTest {
   void shouldThrowValidationExceptionOnInvalidUpdate() {
     Entitlement existing =
         new Entitlement(
-            "1234-RTP",
+            "ACC12345-RTP",
             "Qualia",
             "1234",
             "Qualia Shield",
@@ -227,7 +227,7 @@ class UpdateEntitlementUseCaseTest {
     UpdateEntitlementRequest request =
         new UpdateEntitlementRequest(null, null, new BigDecimal("0.00"), null, null);
 
-    when(entitlementRepository.findById("1234-RTP")).thenReturn(Optional.of(existing));
+    when(entitlementRepository.findById("ACC12345-RTP")).thenReturn(Optional.of(existing));
     doThrow(new ValidationException("perTxnLimit must be positive"))
         .when(entitlementValidator)
         .validateUpdateRequest(request, existing);
@@ -235,7 +235,7 @@ class UpdateEntitlementUseCaseTest {
     ValidationException ex =
         assertThrows(
             ValidationException.class,
-            () -> useCase.execute("1234-RTP", request, List.of("Qualia"), "corr-123", "John Doe"));
+            () -> useCase.execute("ACC12345-RTP", request, List.of("Qualia"), "corr-123", "John Doe"));
 
     assertEquals("VALIDATION_ERROR", ex.getCode());
     verify(entitlementRepository, never()).save(any());
@@ -293,7 +293,7 @@ class UpdateEntitlementUseCaseTest {
   void shouldUpdateOnlyDailyLimitWhenProvided() {
     Entitlement existing =
         new Entitlement(
-            "1234-RTP",
+            "ACC12345-RTP",
             "Qualia",
             "1234",
             "Qualia Shield",
@@ -306,13 +306,13 @@ class UpdateEntitlementUseCaseTest {
     UpdateEntitlementRequest request =
         new UpdateEntitlementRequest(null, null, null, new BigDecimal("100000.00"), null);
 
-    when(entitlementRepository.findById("1234-RTP")).thenReturn(Optional.of(existing));
+    when(entitlementRepository.findById("ACC12345-RTP")).thenReturn(Optional.of(existing));
     when(auditService.recordEditEntitlement(
             anyString(), anyString(), anyString(), anyString(), anyString()))
         .thenReturn(mock(AuditEvent.class));
 
     EntitlementResponse response =
-        useCase.execute("1234-RTP", request, List.of("Qualia"), "corr-123", "John Doe");
+        useCase.execute("ACC12345-RTP", request, List.of("Qualia"), "corr-123", "John Doe");
 
     assertEquals("Qualia Shield", response.channel());
     assertEquals(List.of("RTP-Send"), response.productEligibility());
