@@ -10,8 +10,8 @@ import com.bank.ces.entitlements.domain.repository.DeploymentRepository;
 import com.bank.ces.entitlements.domain.repository.EntitlementRepository;
 import com.bank.ces.entitlements.domain.repository.UsageRepository;
 import com.bank.ces.entitlements.domain.repository.UserRepository;
+import com.bank.ces.entitlements.infrastructure.seed.AuditSeedSynthesizer.AuditSeedTemplate;
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.io.InputStream;
@@ -43,6 +43,7 @@ public class JsonSeedLoader implements ApplicationRunner {
   private final DeploymentRepository deploymentRepository;
   private final EntitlementRepository entitlementRepository;
   private final UsageRepository usageRepository;
+  private final AuditSeedSynthesizer auditSeedSynthesizer;
   private final String seedBaseLocation;
 
   @Autowired
@@ -53,7 +54,8 @@ public class JsonSeedLoader implements ApplicationRunner {
       ClientRepository clientRepository,
       DeploymentRepository deploymentRepository,
       EntitlementRepository entitlementRepository,
-      UsageRepository usageRepository) {
+      UsageRepository usageRepository,
+      AuditSeedSynthesizer auditSeedSynthesizer) {
     this(
         objectMapper,
         resourceLoader,
@@ -62,6 +64,7 @@ public class JsonSeedLoader implements ApplicationRunner {
         deploymentRepository,
         entitlementRepository,
         usageRepository,
+        auditSeedSynthesizer,
         DEFAULT_SEED_LOCATION);
   }
 
@@ -73,6 +76,7 @@ public class JsonSeedLoader implements ApplicationRunner {
       DeploymentRepository deploymentRepository,
       EntitlementRepository entitlementRepository,
       UsageRepository usageRepository,
+      AuditSeedSynthesizer auditSeedSynthesizer,
       String seedBaseLocation) {
     this.objectMapper = objectMapper;
     this.resourceLoader = resourceLoader;
@@ -81,6 +85,7 @@ public class JsonSeedLoader implements ApplicationRunner {
     this.deploymentRepository = deploymentRepository;
     this.entitlementRepository = entitlementRepository;
     this.usageRepository = usageRepository;
+    this.auditSeedSynthesizer = auditSeedSynthesizer;
     this.seedBaseLocation = seedBaseLocation;
   }
 
@@ -89,7 +94,10 @@ public class JsonSeedLoader implements ApplicationRunner {
     loadAndValidateAll();
   }
 
-  /** Loads and validates all six JSON seed files into the in-memory repositories. */
+  /**
+   * Loads and validates all JSON seed files into the in-memory repositories, then synthesizes the
+   * relative audit history from the audit seed template.
+   */
   public void loadAndValidateAll() {
     List<User> users = readSeedList("users.json", new TypeReference<>() {});
     validateUsers(users);
@@ -111,18 +119,18 @@ public class JsonSeedLoader implements ApplicationRunner {
     List<Usage> usages = readSeedList("usage.json", new TypeReference<>() {});
     usages.forEach(usageRepository::save);
 
-    JsonNode auditSeed = readSeedTree("audit-seed.json");
-    if (!auditSeed.isArray()) {
-      throw new IllegalStateException("Seed file audit-seed.json must contain a JSON array");
-    }
+    AuditSeedTemplate auditTemplate = readSeedValue("audit-seed.json", AuditSeedTemplate.class);
+    int auditEvents = auditSeedSynthesizer.synthesize(auditTemplate, entitlements);
 
     log.info(
-        "Loaded seed data: {} users, {} clients, {} deployments, {} entitlements, {} usage records",
+        "Loaded seed data: {} users, {} clients, {} deployments, {} entitlements, {} usage records,"
+            + " {} synthesized audit events",
         users.size(),
         clients.size(),
         deployments.size(),
         entitlements.size(),
-        usages.size());
+        usages.size(),
+        auditEvents);
   }
 
   private void validateUsers(List<User> users) {
@@ -175,10 +183,10 @@ public class JsonSeedLoader implements ApplicationRunner {
     }
   }
 
-  private JsonNode readSeedTree(String filename) {
+  private <T> T readSeedValue(String filename, Class<T> type) {
     Resource resource = resolveResource(filename);
     try (InputStream inputStream = resource.getInputStream()) {
-      return objectMapper.readTree(inputStream);
+      return objectMapper.readValue(inputStream, type);
     } catch (IOException ex) {
       throw new IllegalStateException("Failed to parse seed file " + filename, ex);
     }

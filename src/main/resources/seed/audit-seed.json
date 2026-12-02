@@ -1,47 +1,94 @@
-[
-  {
-    "id": "AUD-001",
-    "relativeDaysAgo": 0,
-    "timeOffsetMinutes": -45,
-    "actor": "Bank User",
-    "eventType": "CHECK",
-    "method": null,
-    "result": "Allowed",
-    "clientId": "Qualia",
-    "accountNumber": "1234",
-    "details": {
-      "amount": 5000.00,
-      "correlationId": "8b92d6e4-4a25-4c07-9bb3-5db9d38c64a1"
+{
+  "dailyVolume": [
+    { "daysAgo": -29, "signIns": 2, "signOuts": 2, "checks": 178, "denied": 7, "creates": 1, "edits": 0 },
+    { "daysAgo": -28, "signIns": 2, "signOuts": 2, "checks": 186, "denied": 8, "creates": 0, "edits": 0 },
+    { "daysAgo": -27, "signIns": 2, "signOuts": 2, "checks": 192, "denied": 7, "creates": 0, "edits": 1 },
+    { "daysAgo": -26, "signIns": 2, "signOuts": 2, "checks": 181, "denied": 8, "creates": 0, "edits": 0 },
+    { "daysAgo": -25, "signIns": 2, "signOuts": 2, "checks": 197, "denied": 9, "creates": 0, "edits": 0 },
+    { "daysAgo": -24, "signIns": 2, "signOuts": 2, "checks": 204, "denied": 8, "creates": 0, "edits": 0 },
+    { "daysAgo": -23, "signIns": 2, "signOuts": 2, "checks": 175, "denied": 7, "creates": 0, "edits": 0 },
+    { "daysAgo": -22, "signIns": 2, "signOuts": 2, "checks": 188, "denied": 8, "creates": 0, "edits": 0 },
+    { "daysAgo": -21, "signIns": 2, "signOuts": 2, "checks": 195, "denied": 9, "creates": 0, "edits": 1 },
+    { "daysAgo": -20, "signIns": 2, "signOuts": 2, "checks": 183, "denied": 7, "creates": 0, "edits": 0 },
+    { "daysAgo": -19, "signIns": 2, "signOuts": 2, "checks": 201, "denied": 8, "creates": 0, "edits": 0 },
+    { "daysAgo": -18, "signIns": 2, "signOuts": 2, "checks": 176, "denied": 7, "creates": 1, "edits": 0 },
+    { "daysAgo": -17, "signIns": 2, "signOuts": 2, "checks": 190, "denied": 9, "creates": 0, "edits": 0 },
+    { "daysAgo": -16, "signIns": 2, "signOuts": 2, "checks": 199, "denied": 8, "creates": 0, "edits": 0 },
+    { "daysAgo": -15, "signIns": 2, "signOuts": 2, "checks": 185, "denied": 7, "creates": 0, "edits": 0 },
+    { "daysAgo": -14, "signIns": 2, "signOuts": 2, "checks": 170, "denied": 8, "creates": 0, "edits": 0 },
+    { "daysAgo": -13, "signIns": 2, "signOuts": 2, "checks": 194, "denied": 9, "creates": 0, "edits": 1 },
+    { "daysAgo": -12, "signIns": 2, "signOuts": 2, "checks": 187, "denied": 7, "creates": 0, "edits": 0 },
+    { "daysAgo": -11, "signIns": 2, "signOuts": 2, "checks": 182, "denied": 8, "creates": 0, "edits": 0 },
+    { "daysAgo": -10, "signIns": 2, "signOuts": 2, "checks": 205, "denied": 9, "creates": 0, "edits": 0 },
+    { "daysAgo": -9, "signIns": 2, "signOuts": 2, "checks": 191, "denied": 8, "creates": 0, "edits": 0 },
+    { "daysAgo": -8, "signIns": 2, "signOuts": 2, "checks": 179, "denied": 7, "creates": 0, "edits": 0 },
+    { "daysAgo": -7, "signIns": 2, "signOuts": 2, "checks": 196, "denied": 8, "creates": 0, "edits": 0 },
+    { "daysAgo": -6, "signIns": 2, "signOuts": 2, "checks": 210, "denied": 9, "creates": 1, "edits": 1 },
+    { "daysAgo": -5, "signIns": 2, "signOuts": 2, "checks": 205, "denied": 8, "creates": 0, "edits": 1 },
+    { "daysAgo": -4, "signIns": 2, "signOuts": 2, "checks": 208, "denied": 9, "creates": 1, "edits": 1 },
+    { "daysAgo": -3, "signIns": 2, "signOuts": 2, "checks": 207, "denied": 8, "creates": 0, "edits": 1 },
+    { "daysAgo": -2, "signIns": 2, "signOuts": 2, "checks": 206, "denied": 9, "creates": 0, "edits": 1 },
+    { "daysAgo": -1, "signIns": 2, "signOuts": 2, "checks": 210, "denied": 8, "creates": 0, "edits": 1 },
+    { "daysAgo": 0, "signIns": 0, "signOuts": 0, "checks": 0, "denied": 0, "creates": 0, "edits": 0 }
+  ],
+  "canonicalRows": [
+    {
+      "localTime": "09:30",
+      "actor": "Bank User",
+      "eventType": "SIGN_IN",
+      "method": "SSO",
+      "result": "Success",
+      "clientId": null,
+      "accountNumber": null,
+      "details": {}
+    },
+    {
+      "localTime": "11:15",
+      "actor": "Bank User",
+      "eventType": "CHECK",
+      "method": null,
+      "result": "Denied",
+      "clientId": "Qualia",
+      "accountNumber": "4567",
+      "details": {
+        "operatorUsername": "Bank User",
+        "channel": "Qualia Shield",
+        "paymentType": "RTP",
+        "amount": "22000.00",
+        "decision": "DENIED",
+        "reasonCode": "EXCEEDS_PER_TXN_LIMIT",
+        "reason": "Exceeds per-transaction limit ($20,000)"
+      }
+    },
+    {
+      "localTime": "13:47",
+      "actor": "Bank User",
+      "eventType": "EDIT",
+      "method": null,
+      "result": "Saved",
+      "clientId": "SoftPro",
+      "accountNumber": "8901",
+      "details": {
+        "entitlementId": "8901-RTP"
+      }
+    },
+    {
+      "localTime": "14:02",
+      "actor": "Bank User",
+      "eventType": "CHECK",
+      "method": null,
+      "result": "Allowed",
+      "clientId": "Qualia",
+      "accountNumber": "1234",
+      "details": {
+        "operatorUsername": "Bank User",
+        "channel": "Qualia Shield",
+        "paymentType": "RTP",
+        "amount": "5000.00",
+        "decision": "ALLOWED",
+        "reasonCode": "ALLOWED",
+        "reason": "Eligible · within per-txn and daily limits"
+      }
     }
-  },
-  {
-    "id": "AUD-002",
-    "relativeDaysAgo": 0,
-    "timeOffsetMinutes": -60,
-    "actor": "Bank User",
-    "eventType": "EDIT",
-    "method": null,
-    "result": "Saved",
-    "clientId": "Qualia",
-    "accountNumber": "4567",
-    "details": {
-      "oldDailyLimit": 500000.00,
-      "newDailyLimit": 750000.00
-    }
-  },
-  {
-    "id": "AUD-003",
-    "relativeDaysAgo": 1,
-    "timeOffsetMinutes": -180,
-    "actor": "SoftPro",
-    "eventType": "CHECK",
-    "method": null,
-    "result": "Denied",
-    "clientId": "SoftPro",
-    "accountNumber": "8901",
-    "details": {
-      "amount": 3000.00,
-      "reason": "Exceeds per-transaction limit ($2,500)"
-    }
-  }
-]
+  ]
+}

@@ -27,7 +27,14 @@ All data is held in thread-safe in-memory repositories loaded at startup from `s
 - `deployments.json`
 - `entitlements.json`
 - `usage.json`
-- `audit-seed.json`
+- `audit-seed.json` is a template, not a list of events: `AuditSeedSynthesizer` expands its daily volume offsets (days-ago `-29..0`) and fixed "today" rows at startup, relative to the server clock. A fixed PRNG seed gives identical volumes and ordering on every launch; timestamps shift with the server's calendar date. History is in-memory and regenerated at each startup.
+
+### Audit & Reports
+
+- `GET /api/v1/reports` returns `metrics`, `dailyChecks`, and a paged `auditLog` (newest first) scoped to the caller's held clients plus the caller's own sign-in and sign-out events.
+- Query parameters: `dateRange` (`today`, `7d` default, `30d`), `from` / `to` (inclusive ISO dates; explicit dates take precedence over `dateRange`, and an invalid `dateRange` is still rejected). `from` alone runs through today; `to` alone covers the seven days ending on `to`. Windows may not exceed 366 days. Also `client`, `account` (alias `accountNumber`), `eventType` (`CHECK`, `CREATE`, `EDIT`, `SIGN_IN`, `SIGN_OUT`), `page` (default 0), and `size` (default 20, max 100).
+- Response: `metrics` (`totalChecks`, `allowed`, `denied`, `allowedRate`, `deniedRate`, `limitChanges`, `activeEntitlements`), `dailyChecks` (`date`, `allowedCount`, `deniedCount`, zero-filled per day), `auditLog` (`id`, `timestamp`, `user`, `action`, `result`, `clientId`, `accountNumber`, `eventType`), and `auditLogTotalElements`.
+- Errors: invalid parameters return HTTP 400 (ProblemDetail); a missing or invalid bearer token returns HTTP 401.
 
 ### Test Accounts (POC Only)
 
