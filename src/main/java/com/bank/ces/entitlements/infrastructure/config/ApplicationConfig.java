@@ -8,6 +8,7 @@ import com.bank.ces.entitlements.application.service.CreateEntitlementUseCase;
 import com.bank.ces.entitlements.application.service.GetEntitlementByIdUseCase;
 import com.bank.ces.entitlements.application.service.GetEntitlementsUseCase;
 import com.bank.ces.entitlements.application.service.GetReferenceDataUseCase;
+import com.bank.ces.entitlements.application.service.GetReportsUseCase;
 import com.bank.ces.entitlements.application.service.UpdateEntitlementUseCase;
 import com.bank.ces.entitlements.application.validator.EntitlementValidator;
 import com.bank.ces.entitlements.domain.repository.AuditRepository;
@@ -109,5 +110,11 @@ public class ApplicationConfig {
       EntitlementValidator entitlementValidator,
       AuditService auditService) {
     return new UpdateEntitlementUseCase(entitlementRepository, entitlementValidator, auditService);
+  }
+
+  @Bean
+  public GetReportsUseCase getReportsUseCase(
+      AuditRepository auditRepository, EntitlementRepository entitlementRepository, Clock clock) {
+    return new GetReportsUseCase(auditRepository, entitlementRepository, clock);
   }
 }
