@@ -3,6 +3,7 @@ package com.bank.ces.entitlements.api.advice;
 import com.bank.ces.entitlements.domain.exception.AdminFallbackDisabledException;
 import com.bank.ces.entitlements.domain.exception.NotFoundException;
 import com.bank.ces.entitlements.domain.exception.UnauthorizedException;
+import com.bank.ces.entitlements.domain.exception.ValidationException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
 import java.util.List;
@@ -47,6 +48,14 @@ public class GlobalExceptionHandler {
   public ResponseEntity<ProblemDetail> handleNotFound(
       NotFoundException ex, HttpServletRequest request) {
     return buildProblem(HttpStatus.NOT_FOUND, "Not Found", ex.getMessage(), ex.getCode(), request);
+  }
+
+  @ExceptionHandler(ValidationException.class)
+  public ResponseEntity<ProblemDetail> handleDomainValidation(
+      ValidationException ex, HttpServletRequest request) {
+    log.warn("Validation error on {}: {}", request.getRequestURI(), ex.getMessage());
+    return buildProblem(
+        HttpStatus.BAD_REQUEST, "Validation Error", ex.getMessage(), ex.getCode(), request);
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)
