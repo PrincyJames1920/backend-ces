@@ -3,9 +3,12 @@ package com.bank.ces.entitlements.infrastructure.config;
 import com.bank.ces.entitlements.application.port.PasswordVerifier;
 import com.bank.ces.entitlements.application.service.AuditService;
 import com.bank.ces.entitlements.application.service.AuthService;
+import com.bank.ces.entitlements.application.service.CreateEntitlementUseCase;
 import com.bank.ces.entitlements.application.service.GetEntitlementByIdUseCase;
 import com.bank.ces.entitlements.application.service.GetEntitlementsUseCase;
 import com.bank.ces.entitlements.application.service.GetReferenceDataUseCase;
+import com.bank.ces.entitlements.application.service.UpdateEntitlementUseCase;
+import com.bank.ces.entitlements.application.validator.EntitlementValidator;
 import com.bank.ces.entitlements.domain.repository.AuditRepository;
 import com.bank.ces.entitlements.domain.repository.ClientRepository;
 import com.bank.ces.entitlements.domain.repository.DeploymentRepository;
@@ -67,5 +70,26 @@ public class ApplicationConfig {
   public GetReferenceDataUseCase getReferenceDataUseCase(
       ClientRepository clientRepository, DeploymentRepository deploymentRepository) {
     return new GetReferenceDataUseCase(clientRepository, deploymentRepository);
+  }
+
+  @Bean
+  public EntitlementValidator entitlementValidator() {
+    return new EntitlementValidator();
+  }
+
+  @Bean
+  public CreateEntitlementUseCase createEntitlementUseCase(
+      EntitlementRepository entitlementRepository,
+      EntitlementValidator entitlementValidator,
+      AuditService auditService) {
+    return new CreateEntitlementUseCase(entitlementRepository, entitlementValidator, auditService);
+  }
+
+  @Bean
+  public UpdateEntitlementUseCase updateEntitlementUseCase(
+      EntitlementRepository entitlementRepository,
+      EntitlementValidator entitlementValidator,
+      AuditService auditService) {
+    return new UpdateEntitlementUseCase(entitlementRepository, entitlementValidator, auditService);
   }
 }
