@@ -89,22 +89,23 @@ class AuthControllerIT {
   @DisplayName("US-001 AC-003: POST /api/v1/auth/login returns 401 ProblemDetail and Failed audit")
   void shouldReturn401ProblemDetailAndRecordFailedAuditWhenPasswordInvalid() throws Exception {
     int beforeCount = auditRepository.findAll().size();
+    String correlationId = "18d80b70-9318-4efb-81da-39d627b7e5df";
 
     mockMvc
         .perform(
             post("/api/v1/auth/login")
-                .header("X-Correlation-Id", "test-corr-401")
+                .header("X-Correlation-Id", correlationId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"username\":\"admin@bank.com\",\"password\":\"WrongPassword\"}"))
         .andExpect(status().isUnauthorized())
-        .andExpect(header().string("X-Correlation-Id", "test-corr-401"))
+        .andExpect(header().string("X-Correlation-Id", correlationId))
         .andExpect(jsonPath("$.type").value("about:blank"))
         .andExpect(jsonPath("$.title").value("Unauthorized"))
         .andExpect(jsonPath("$.status").value(401))
         .andExpect(jsonPath("$.detail").value("Invalid username or password"))
         .andExpect(jsonPath("$.instance").value("/api/v1/auth/login"))
         .andExpect(jsonPath("$.code").value("UNAUTHORIZED"))
-        .andExpect(jsonPath("$.correlationId").value("test-corr-401"));
+        .andExpect(jsonPath("$.correlationId").value(correlationId));
 
     List<AuditEvent> events = auditRepository.findAll();
     assertThat(events).hasSize(beforeCount + 1);
@@ -113,7 +114,7 @@ class AuthControllerIT {
     assertThat(latest.method()).isEqualTo("ADMIN");
     assertThat(latest.actor()).isEqualTo("admin@bank.com");
     assertThat(latest.result()).isEqualTo("Failed");
-    assertThat(latest.correlationId()).isEqualTo("test-corr-401");
+    assertThat(latest.correlationId()).isEqualTo(correlationId);
   }
 
   @Test

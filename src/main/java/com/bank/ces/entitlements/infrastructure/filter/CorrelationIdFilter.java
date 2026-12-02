@@ -29,7 +29,10 @@ public class CorrelationIdFilter extends OncePerRequestFilter {
       throws ServletException, IOException {
     String incoming = request.getHeader(CORRELATION_ID_HEADER);
     String correlationId =
-        (incoming == null || incoming.isBlank()) ? UUID.randomUUID().toString() : incoming.trim();
+        incoming == null || incoming.isBlank() ? null : canonicalUuid(incoming.trim());
+    if (correlationId == null) {
+      correlationId = UUID.randomUUID().toString();
+    }
 
     MDC.put(CORRELATION_ID_MDC_KEY, correlationId);
     request.setAttribute(CORRELATION_ID_MDC_KEY, correlationId);
@@ -38,6 +41,15 @@ public class CorrelationIdFilter extends OncePerRequestFilter {
       filterChain.doFilter(request, response);
     } finally {
       MDC.remove(CORRELATION_ID_MDC_KEY);
+    }
+  }
+
+  private String canonicalUuid(String value) {
+    try {
+      UUID parsed = UUID.fromString(value);
+      return parsed.toString().equalsIgnoreCase(value) ? parsed.toString() : null;
+    } catch (IllegalArgumentException exception) {
+      return null;
     }
   }
 }
