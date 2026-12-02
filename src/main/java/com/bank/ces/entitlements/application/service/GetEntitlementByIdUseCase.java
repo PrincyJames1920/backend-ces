@@ -40,7 +40,8 @@ public class GetEntitlementByIdUseCase {
             .findById(id.trim())
             .filter(
                 found ->
-                    heldClients.stream().anyMatch(held -> held.equalsIgnoreCase(found.client())))
+                    heldClients.stream()
+                        .anyMatch(held -> held != null && held.equalsIgnoreCase(found.client())))
             .orElseThrow(() -> new NotFoundException("Entitlement not found: " + id));
 
     return EntitlementResponse.from(entitlement);

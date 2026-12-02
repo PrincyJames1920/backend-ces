@@ -5,6 +5,7 @@ import com.bank.ces.entitlements.application.dto.EntitlementSearchQuery;
 import com.bank.ces.entitlements.application.dto.PagedEntitlementResponse;
 import com.bank.ces.entitlements.application.service.GetEntitlementByIdUseCase;
 import com.bank.ces.entitlements.application.service.GetEntitlementsUseCase;
+import com.bank.ces.entitlements.domain.exception.UnauthorizedException;
 import com.bank.ces.entitlements.domain.model.Session;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -47,7 +48,7 @@ public class EntitlementController {
       @RequestParam(defaultValue = "0") int page,
       @RequestParam(defaultValue = "10") int size,
       HttpServletRequest request) {
-    Session session = (Session) request.getAttribute(AUTH_SESSION_ATTR);
+    Session session = requireSession(request);
     EntitlementSearchQuery query =
         new EntitlementSearchQuery(search, client, channel, paymentType, sort, page, size);
     return ResponseEntity.ok(getEntitlementsUseCase.execute(query, session.heldClients()));
@@ -59,7 +60,15 @@ public class EntitlementController {
       summary = "Retrieves a single entitlement by composite slug ({accountNumber}-{paymentType})")
   public ResponseEntity<EntitlementResponse> getEntById(
       @PathVariable String id, HttpServletRequest request) {
-    Session session = (Session) request.getAttribute(AUTH_SESSION_ATTR);
+    Session session = requireSession(request);
     return ResponseEntity.ok(getEntitlementByIdUseCase.execute(id, session.heldClients()));
+  }
+
+  private Session requireSession(HttpServletRequest request) {
+    Session session = (Session) request.getAttribute(AUTH_SESSION_ATTR);
+    if (session == null) {
+      throw new UnauthorizedException("Authentication required");
+    }
+    return session;
   }
 }

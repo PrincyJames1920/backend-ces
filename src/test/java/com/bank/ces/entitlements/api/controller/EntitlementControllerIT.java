@@ -210,6 +210,29 @@ class EntitlementControllerIT {
                 .header("Authorization", "Bearer " + token))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+
+    mockMvc
+        .perform(
+            get("/api/v1/entitlements")
+                .param("size", "101")
+                .header("Authorization", "Bearer " + token))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+  }
+
+  @Test
+  @DisplayName(
+      "US-003 AC-023/AC-030: Entitlement endpoints return 401 UNAUTHORIZED when unauthenticated")
+  void shouldReturn401WhenUnauthenticated() throws Exception {
+    mockMvc
+        .perform(get("/api/v1/entitlements"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
+
+    mockMvc
+        .perform(get("/api/v1/entitlements/1234-RTP"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
   }
 
   @Test

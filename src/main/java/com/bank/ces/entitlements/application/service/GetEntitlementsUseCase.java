@@ -6,10 +6,12 @@ import com.bank.ces.entitlements.application.dto.PagedEntitlementResponse;
 import com.bank.ces.entitlements.domain.exception.ValidationException;
 import com.bank.ces.entitlements.domain.model.Entitlement;
 import com.bank.ces.entitlements.domain.repository.EntitlementRepository;
+import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Function;
 
 /**
  * Use case for listing, searching, filtering, sorting, and paging entitlements within the caller's
@@ -21,29 +23,29 @@ public class GetEntitlementsUseCase {
   private static final int MAX_PAGE_SIZE = 100;
 
   private static final Comparator<Entitlement> DEFAULT_TIE_BREAKER =
-      Comparator.comparing(Entitlement::client, String.CASE_INSENSITIVE_ORDER)
-          .thenComparing(Entitlement::accountNumber, String.CASE_INSENSITIVE_ORDER);
+      Comparator.comparing(Entitlement::client, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER))
+          .thenComparing(
+              Entitlement::accountNumber, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
 
-  private static final Map<String, Comparator<Entitlement>> SORT_COMPARATORS =
+  private static final Map<String, Function<Entitlement, String>> STRING_EXTRACTORS =
       Map.of(
           "client",
-          Comparator.comparing(Entitlement::client, String.CASE_INSENSITIVE_ORDER),
+          Entitlement::client,
           "accountNumber",
-          Comparator.comparing(Entitlement::accountNumber, String.CASE_INSENSITIVE_ORDER),
+          Entitlement::accountNumber,
           "channel",
-          Comparator.comparing(Entitlement::channel, String.CASE_INSENSITIVE_ORDER),
+          Entitlement::channel,
           "productEligibility",
-          Comparator.comparing(
-              e -> String.join(",", e.productEligibility()), String.CASE_INSENSITIVE_ORDER),
+          e -> e.productEligibility() == null ? "" : String.join(",", e.productEligibility()),
           "paymentType",
-          Comparator.comparing(e -> e.paymentType().name(), String.CASE_INSENSITIVE_ORDER),
-          "perTxnLimit",
-          Comparator.comparing(Entitlement::perTxnLimit),
-          "dailyLimit",
-          Comparator.comparing(Entitlement::dailyLimit),
+          e -> e.paymentType() == null ? null : e.paymentType().name(),
           "deploymentId",
-          Comparator.comparing(
-              Entitlement::deploymentId, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)));
+          Entitlement::deploymentId);
+
+  private static final Map<String, Function<Entitlement, BigDecimal>> DECIMAL_EXTRACTORS =
+      Map.of(
+          "perTxnLimit", Entitlement::perTxnLimit,
+          "dailyLimit", Entitlement::dailyLimit);
 
   private final EntitlementRepository entitlementRepository;
 
@@ -80,22 +82,26 @@ public class GetEntitlementsUseCase {
             .filter(e -> matchesSearch(e, query.search()))
             .filter(e -> matchesOptionalExact(e.client(), query.client()))
             .filter(e -> matchesOptionalExact(e.channel(), query.channel()))
-            .filter(e -> matchesOptionalExact(e.paymentType().name(), query.paymentType()))
+            .filter(
+                e ->
+                    matchesOptionalExact(
+                        e.paymentType() == null ? null : e.paymentType().name(),
+                        query.paymentType()))
             .sorted(comparator)
             .toList();
 
     long totalElements = filtered.size();
     int totalPages =
         totalElements == 0 ? 0 : (int) ((totalElements + query.size() - 1) / query.size());
-    int fromIndex = query.page() * query.size();
+    long fromIndex = (long) query.page() * query.size();
 
     List<EntitlementResponse> content;
     if (fromIndex >= filtered.size()) {
       content = List.of();
     } else {
-      int toIndex = Math.min(fromIndex + query.size(), filtered.size());
-      content =
-          filtered.subList(fromIndex, toIndex).stream().map(EntitlementResponse::from).toList();
+      int start = (int) fromIndex;
+      int toIndex = Math.min(start + query.size(), filtered.size());
+      content = filtered.subList(start, toIndex).stream().map(EntitlementResponse::from).toList();
     }
 
     return new PagedEntitlementResponse(
@@ -122,11 +128,6 @@ public class GetEntitlementsUseCase {
     }
 
     String field = parts[0].trim();
-    Comparator<Entitlement> primary = SORT_COMPARATORS.get(field);
-    if (primary == null) {
-      throw new ValidationException("Invalid sort field");
-    }
-
     boolean descending = false;
     if (parts.length == 2) {
       String direction = parts[1].trim().toLowerCase(Locale.ROOT);
@@ -137,12 +138,37 @@ public class GetEntitlementsUseCase {
       }
     }
 
-    Comparator<Entitlement> ordered = descending ? primary.reversed() : primary;
-    return ordered.thenComparing(DEFAULT_TIE_BREAKER);
+    Comparator<Entitlement> primary = buildPrimaryComparator(field, descending);
+    if (primary == null) {
+      throw new ValidationException("Invalid sort field");
+    }
+
+    return primary.thenComparing(DEFAULT_TIE_BREAKER);
+  }
+
+  private Comparator<Entitlement> buildPrimaryComparator(String field, boolean descending) {
+    Function<Entitlement, String> stringExtractor = STRING_EXTRACTORS.get(field);
+    if (stringExtractor != null) {
+      Comparator<String> order =
+          descending ? String.CASE_INSENSITIVE_ORDER.reversed() : String.CASE_INSENSITIVE_ORDER;
+      return Comparator.comparing(stringExtractor, Comparator.nullsLast(order));
+    }
+
+    Function<Entitlement, BigDecimal> decimalExtractor = DECIMAL_EXTRACTORS.get(field);
+    if (decimalExtractor != null) {
+      Comparator<BigDecimal> order =
+          descending ? Comparator.reverseOrder() : Comparator.naturalOrder();
+      return Comparator.comparing(decimalExtractor, Comparator.nullsLast(order));
+    }
+
+    return null;
   }
 
   private boolean isHeldClient(String client, List<String> heldClients) {
-    return heldClients.stream().anyMatch(held -> held.equalsIgnoreCase(client));
+    if (client == null) {
+      return false;
+    }
+    return heldClients.stream().anyMatch(held -> held != null && held.equalsIgnoreCase(client));
   }
 
   private boolean matchesSearch(Entitlement entitlement, String search) {
@@ -150,13 +176,21 @@ public class GetEntitlementsUseCase {
       return true;
     }
     String needle = search.trim().toLowerCase(Locale.ROOT);
-    return entitlement.accountNumber().toLowerCase(Locale.ROOT).contains(needle)
-        || entitlement.client().toLowerCase(Locale.ROOT).contains(needle);
+    boolean matchesAccount =
+        entitlement.accountNumber() != null
+            && entitlement.accountNumber().toLowerCase(Locale.ROOT).contains(needle);
+    boolean matchesClient =
+        entitlement.client() != null
+            && entitlement.client().toLowerCase(Locale.ROOT).contains(needle);
+    return matchesAccount || matchesClient;
   }
 
   private boolean matchesOptionalExact(String actual, String filter) {
     if (filter == null || filter.isBlank()) {
       return true;
+    }
+    if (actual == null) {
+      return false;
     }
     return actual.equalsIgnoreCase(filter.trim());
   }

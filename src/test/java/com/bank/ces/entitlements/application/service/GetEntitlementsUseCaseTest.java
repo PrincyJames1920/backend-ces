@@ -141,6 +141,29 @@ class GetEntitlementsUseCaseTest {
             List.of("Qualia", "SoftPro"));
     assertThat(unknownPaymentType.totalElements()).isZero();
     assertThat(unknownPaymentType.content()).isEmpty();
+
+    PagedEntitlementResponse clientOnly =
+        useCase.execute(
+            new EntitlementSearchQuery(null, "SoftPro", null, null, null, 0, 10),
+            List.of("Qualia", "SoftPro"));
+    assertThat(clientOnly.content())
+        .extracting(EntitlementResponse::id)
+        .containsExactly("8901-RTP");
+
+    PagedEntitlementResponse channelOnly =
+        useCase.execute(
+            new EntitlementSearchQuery(null, null, "Qualia Shield", null, null, 0, 10),
+            List.of("Qualia", "SoftPro"));
+    assertThat(channelOnly.content())
+        .extracting(EntitlementResponse::id)
+        .containsExactly("1234-RTP", "4567-RTP");
+
+    PagedEntitlementResponse mismatchedClientAndChannel =
+        useCase.execute(
+            new EntitlementSearchQuery(null, "Qualia", "SoftPro", null, null, 0, 10),
+            List.of("Qualia", "SoftPro"));
+    assertThat(mismatchedClientAndChannel.totalElements()).isZero();
+    assertThat(mismatchedClientAndChannel.content()).isEmpty();
   }
 
   @Test
@@ -168,6 +191,14 @@ class GetEntitlementsUseCaseTest {
             new EntitlementSearchQuery(null, null, null, null, "deploymentId,asc", 0, 10),
             List.of("Qualia", "SoftPro"));
     assertThat(byDeployment.content())
+        .extracting(EntitlementResponse::id)
+        .containsExactly("1234-RTP", "4567-RTP", "8901-RTP");
+
+    PagedEntitlementResponse byDeploymentDesc =
+        useCase.execute(
+            new EntitlementSearchQuery(null, null, null, null, "deploymentId,desc", 0, 10),
+            List.of("Qualia", "SoftPro"));
+    assertThat(byDeploymentDesc.content())
         .extracting(EntitlementResponse::id)
         .containsExactly("1234-RTP", "4567-RTP", "8901-RTP");
 
@@ -236,5 +267,12 @@ class GetEntitlementsUseCaseTest {
             List.of("Qualia", "SoftPro"));
     assertThat(outOfBoundsPage.content()).isEmpty();
     assertThat(outOfBoundsPage.totalElements()).isEqualTo(3);
+
+    PagedEntitlementResponse maxIntPage =
+        useCase.execute(
+            new EntitlementSearchQuery(null, null, null, null, null, Integer.MAX_VALUE, 10),
+            List.of("Qualia", "SoftPro"));
+    assertThat(maxIntPage.content()).isEmpty();
+    assertThat(maxIntPage.totalElements()).isEqualTo(3);
   }
 }
