@@ -3,6 +3,7 @@ package com.bank.ces.entitlements.infrastructure.config;
 import com.bank.ces.entitlements.application.port.PasswordVerifier;
 import com.bank.ces.entitlements.application.service.AuditService;
 import com.bank.ces.entitlements.application.service.AuthService;
+import com.bank.ces.entitlements.application.service.CheckEntitlementUseCase;
 import com.bank.ces.entitlements.application.service.CreateEntitlementUseCase;
 import com.bank.ces.entitlements.application.service.GetEntitlementByIdUseCase;
 import com.bank.ces.entitlements.application.service.GetEntitlementsUseCase;
@@ -14,7 +15,9 @@ import com.bank.ces.entitlements.domain.repository.ClientRepository;
 import com.bank.ces.entitlements.domain.repository.DeploymentRepository;
 import com.bank.ces.entitlements.domain.repository.EntitlementRepository;
 import com.bank.ces.entitlements.domain.repository.SessionRepository;
+import com.bank.ces.entitlements.domain.repository.UsageRepository;
 import com.bank.ces.entitlements.domain.repository.UserRepository;
+import com.bank.ces.entitlements.domain.service.EntitlementDecisionEngine;
 import java.time.Clock;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -75,6 +78,21 @@ public class ApplicationConfig {
   @Bean
   public EntitlementValidator entitlementValidator() {
     return new EntitlementValidator();
+  }
+
+  @Bean
+  public EntitlementDecisionEngine entitlementDecisionEngine() {
+    return new EntitlementDecisionEngine();
+  }
+
+  @Bean
+  public CheckEntitlementUseCase checkEntitlementUseCase(
+      EntitlementRepository entitlementRepository,
+      UsageRepository usageRepository,
+      EntitlementDecisionEngine entitlementDecisionEngine,
+      AuditService auditService) {
+    return new CheckEntitlementUseCase(
+        entitlementRepository, usageRepository, entitlementDecisionEngine, auditService);
   }
 
   @Bean

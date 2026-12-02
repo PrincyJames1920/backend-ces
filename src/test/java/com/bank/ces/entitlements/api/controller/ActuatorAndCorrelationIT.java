@@ -56,5 +56,14 @@ class ActuatorAndCorrelationIT {
         .perform(get("/api/v1/auth/config").header("X-Correlation-Id", provided))
         .andExpect(status().isOk())
         .andExpect(header().string("X-Correlation-Id", provided));
+
+    MvcResult invalidResult =
+        mockMvc
+            .perform(get("/api/v1/auth/config").header("X-Correlation-Id", "not-a-uuid"))
+            .andExpect(status().isOk())
+            .andReturn();
+    String replaced = invalidResult.getResponse().getHeader("X-Correlation-Id");
+    assertThat(UUID.fromString(replaced)).isNotNull();
+    assertThat(replaced).isNotEqualTo("not-a-uuid");
   }
 }

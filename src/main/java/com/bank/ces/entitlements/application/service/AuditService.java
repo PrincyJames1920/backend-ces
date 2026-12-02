@@ -3,6 +3,7 @@ package com.bank.ces.entitlements.application.service;
 import com.bank.ces.entitlements.domain.model.AuditEvent;
 import com.bank.ces.entitlements.domain.model.AuditEventType;
 import com.bank.ces.entitlements.domain.repository.AuditRepository;
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.util.Map;
 import java.util.UUID;
@@ -157,6 +158,75 @@ public class AuditService {
             clientId,
             accountNumber,
             Map.of("entitlementId", entitlementId));
+    return auditRepository.save(event);
+  }
+
+  /**
+   * Records a completed entitlement check synchronously.
+   *
+   * @param correlationId request correlation UUID
+   * @param actor user display name
+   * @param operatorUsername submitted username from the session
+   * @param clientId associated client identifier
+   * @param accountNumber account number
+   * @param channel originating channel
+   * @param paymentType payment rail
+   * @param amount requested amount
+   * @param decision allowed or denied
+   * @param reasonCode stable reason code
+   * @param reason display reason
+   * @param usedToday static usage snapshot
+   * @return recorded audit event
+   */
+  public AuditEvent recordCheck(
+      String correlationId,
+      String actor,
+      String operatorUsername,
+      String clientId,
+      String accountNumber,
+      String channel,
+      String paymentType,
+      BigDecimal amount,
+      boolean decision,
+      String reasonCode,
+      String reason,
+      BigDecimal usedToday) {
+    AuditEvent event =
+        new AuditEvent(
+            UUID.randomUUID().toString(),
+            correlationId,
+            clock.instant(),
+            actor,
+            AuditEventType.CHECK,
+            null,
+            decision ? "Allowed" : "Denied",
+            clientId,
+            accountNumber,
+            Map.of(
+                "operatorUsername",
+                operatorUsername == null || operatorUsername.isBlank()
+                    ? "unknown"
+                    : operatorUsername,
+                "channel",
+                channel == null ? "" : channel,
+                "paymentType",
+                paymentType,
+                "amount",
+                amount.setScale(2, java.math.RoundingMode.UNNECESSARY).toPlainString(),
+                "decision",
+                decision ? "ALLOWED" : "DENIED",
+                "reasonCode",
+                reasonCode,
+                "reason",
+                reason,
+                "usedToday",
+                usedToday == null
+                    ? ""
+                    : usedToday.scale() > 2
+                        ? usedToday.toPlainString()
+                        : usedToday
+                            .setScale(2, java.math.RoundingMode.UNNECESSARY)
+                            .toPlainString()));
     return auditRepository.save(event);
   }
 }
