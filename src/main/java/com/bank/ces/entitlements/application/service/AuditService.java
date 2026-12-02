@@ -97,4 +97,66 @@ public class AuditService {
             Map.of());
     return auditRepository.save(event);
   }
+
+  /**
+   * Records a successful entitlement creation audit event.
+   *
+   * @param correlationId request correlation UUID
+   * @param actor user display name
+   * @param clientId client name
+   * @param accountNumber account number
+   * @param entitlementId composite entitlement identifier
+   * @return recorded audit event
+   */
+  public AuditEvent recordCreateEntitlement(
+      String correlationId,
+      String actor,
+      String clientId,
+      String accountNumber,
+      String entitlementId) {
+    AuditEvent event =
+        new AuditEvent(
+            UUID.randomUUID().toString(),
+            correlationId,
+            clock.instant(),
+            actor,
+            AuditEventType.CREATE,
+            null,
+            "Saved",
+            clientId,
+            accountNumber,
+            Map.of("entitlementId", entitlementId));
+    return auditRepository.save(event);
+  }
+
+  /**
+   * Records a successful entitlement edit audit event.
+   *
+   * @param correlationId request correlation UUID
+   * @param actor user display name
+   * @param clientId client name
+   * @param accountNumber account number
+   * @param entitlementId composite entitlement identifier
+   * @return recorded audit event
+   */
+  public AuditEvent recordEditEntitlement(
+      String correlationId,
+      String actor,
+      String clientId,
+      String accountNumber,
+      String entitlementId) {
+    AuditEvent event =
+        new AuditEvent(
+            UUID.randomUUID().toString(),
+            correlationId,
+            clock.instant(),
+            actor,
+            AuditEventType.EDIT,
+            null,
+            "Saved",
+            clientId,
+            accountNumber,
+            Map.of("entitlementId", entitlementId));
+    return auditRepository.save(event);
+  }
 }

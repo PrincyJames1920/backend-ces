@@ -1,6 +1,8 @@
 package com.bank.ces.entitlements.api.advice;
 
 import com.bank.ces.entitlements.domain.exception.AdminFallbackDisabledException;
+import com.bank.ces.entitlements.domain.exception.DuplicateEntitlementException;
+import com.bank.ces.entitlements.domain.exception.ForbiddenClientException;
 import com.bank.ces.entitlements.domain.exception.NotFoundException;
 import com.bank.ces.entitlements.domain.exception.UnauthorizedException;
 import com.bank.ces.entitlements.domain.exception.ValidationException;
@@ -44,10 +46,24 @@ public class GlobalExceptionHandler {
     return buildProblem(HttpStatus.FORBIDDEN, "Forbidden", ex.getMessage(), ex.getCode(), request);
   }
 
+  @ExceptionHandler(ForbiddenClientException.class)
+  public ResponseEntity<ProblemDetail> handleForbiddenClient(
+      ForbiddenClientException ex, HttpServletRequest request) {
+    log.warn("Forbidden client access on {}: {}", request.getRequestURI(), ex.getMessage());
+    return buildProblem(HttpStatus.FORBIDDEN, "Forbidden", ex.getMessage(), ex.getCode(), request);
+  }
+
   @ExceptionHandler(NotFoundException.class)
   public ResponseEntity<ProblemDetail> handleNotFound(
       NotFoundException ex, HttpServletRequest request) {
     return buildProblem(HttpStatus.NOT_FOUND, "Not Found", ex.getMessage(), ex.getCode(), request);
+  }
+
+  @ExceptionHandler(DuplicateEntitlementException.class)
+  public ResponseEntity<ProblemDetail> handleDuplicateEntitlement(
+      DuplicateEntitlementException ex, HttpServletRequest request) {
+    log.warn("Duplicate entitlement on {}: {}", request.getRequestURI(), ex.getMessage());
+    return buildProblem(HttpStatus.CONFLICT, "Conflict", ex.getMessage(), ex.getCode(), request);
   }
 
   @ExceptionHandler(ValidationException.class)
