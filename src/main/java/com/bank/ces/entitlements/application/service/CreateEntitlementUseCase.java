@@ -6,7 +6,10 @@ import com.bank.ces.entitlements.application.validator.EntitlementValidator;
 import com.bank.ces.entitlements.domain.exception.DuplicateEntitlementException;
 import com.bank.ces.entitlements.domain.exception.ForbiddenClientException;
 import com.bank.ces.entitlements.domain.model.Entitlement;
+import com.bank.ces.entitlements.domain.model.Usage;
 import com.bank.ces.entitlements.domain.repository.EntitlementRepository;
+import com.bank.ces.entitlements.domain.repository.UsageRepository;
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -20,6 +23,7 @@ public class CreateEntitlementUseCase {
   private final EntitlementRepository entitlementRepository;
   private final EntitlementValidator entitlementValidator;
   private final AuditService auditService;
+  private final UsageRepository usageRepository;
 
   /**
    * Constructs the use case with required dependencies.
@@ -27,14 +31,17 @@ public class CreateEntitlementUseCase {
    * @param entitlementRepository entitlement repository for persistence
    * @param entitlementValidator domain validator for business rules
    * @param auditService audit service for logging events
+   * @param usageRepository usage repository used to initialize daily usage for new accounts
    */
   public CreateEntitlementUseCase(
       EntitlementRepository entitlementRepository,
       EntitlementValidator entitlementValidator,
-      AuditService auditService) {
+      AuditService auditService,
+      UsageRepository usageRepository) {
     this.entitlementRepository = entitlementRepository;
     this.entitlementValidator = entitlementValidator;
     this.auditService = auditService;
+    this.usageRepository = usageRepository;
   }
 
   /**
@@ -71,6 +78,13 @@ public class CreateEntitlementUseCase {
               + request.accountNumber()
               + " with payment type "
               + request.paymentType());
+    }
+
+    // Initialize zero daily usage before the entitlement so checks never find an entitlement
+    // without its usage record. An existing record (e.g. seeded) is never overwritten.
+    String accountNumber = request.accountNumber().trim();
+    if (usageRepository.findByAccountNumber(accountNumber).isEmpty()) {
+      usageRepository.save(new Usage(accountNumber, BigDecimal.ZERO.setScale(2)));
     }
 
     // AC-048: Create and persist entitlement

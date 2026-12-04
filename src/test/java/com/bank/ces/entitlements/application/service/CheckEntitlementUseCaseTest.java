@@ -27,6 +27,55 @@ import org.junit.jupiter.api.Test;
 class CheckEntitlementUseCaseTest {
 
   @Test
+  @DisplayName("Bugfix: zero-initialized usage feeds the daily limit calculation correctly")
+  void shouldApplyDailyLimitAgainstZeroInitializedUsage() {
+    EntitlementRepository entitlementRepository = mock(EntitlementRepository.class);
+    UsageRepository usageRepository = mock(UsageRepository.class);
+    AuditService auditService = mock(AuditService.class);
+    Entitlement entitlement =
+        new Entitlement(
+            "3333-RTP",
+            "Qualia",
+            "3333",
+            "Qualia Shield",
+            List.of("RTP-Send"),
+            PaymentType.RTP,
+            new BigDecimal("5000.00"),
+            new BigDecimal("50000.00"),
+            null);
+    when(entitlementRepository.findById("3333-RTP")).thenReturn(Optional.of(entitlement));
+    when(usageRepository.findByAccountNumber("3333"))
+        .thenReturn(Optional.of(new Usage("3333", new BigDecimal("0.00"))));
+    CheckEntitlementUseCase useCase =
+        new CheckEntitlementUseCase(
+            entitlementRepository, usageRepository, new EntitlementDecisionEngine(), auditService);
+
+    CheckEntitlementResponse allowed =
+        useCase.execute(
+            new CheckEntitlementRequest(
+                "3333", "Qualia Shield", PaymentType.RTP, new BigDecimal("5000.00")),
+            List.of("Qualia"),
+            "c49a0d4f-2a31-4c79-b60b-28f9d11ff852",
+            "Bank User",
+            "user@bank.com");
+    assertThat(allowed.allowed()).isTrue();
+    assertThat(allowed.reason()).isEqualTo("ALLOWED");
+
+    when(usageRepository.findByAccountNumber("3333"))
+        .thenReturn(Optional.of(new Usage("3333", new BigDecimal("49000.00"))));
+    CheckEntitlementResponse denied =
+        useCase.execute(
+            new CheckEntitlementRequest(
+                "3333", "Qualia Shield", PaymentType.RTP, new BigDecimal("2000.01")),
+            List.of("Qualia"),
+            "d49a0d4f-2a31-4c79-b60b-28f9d11ff852",
+            "Bank User",
+            "user@bank.com");
+    assertThat(denied.allowed()).isFalse();
+    assertThat(denied.reason()).isEqualTo("EXCEEDS_DAILY_LIMIT");
+  }
+
+  @Test
   @DisplayName("US-007 AC-071/073: missing usage record fails closed and is audited")
   void shouldFailClosedWhenUsageRecordIsMissing() {
     EntitlementRepository entitlementRepository = mock(EntitlementRepository.class);
