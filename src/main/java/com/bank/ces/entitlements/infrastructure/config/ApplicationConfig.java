@@ -99,8 +99,10 @@ public class ApplicationConfig {
   public CreateEntitlementUseCase createEntitlementUseCase(
       EntitlementRepository entitlementRepository,
       EntitlementValidator entitlementValidator,
-      AuditService auditService) {
-    return new CreateEntitlementUseCase(entitlementRepository, entitlementValidator, auditService);
+      AuditService auditService,
+      UsageRepository usageRepository) {
+    return new CreateEntitlementUseCase(
+        entitlementRepository, entitlementValidator, auditService, usageRepository);
   }
 
   @Bean

@@ -14,7 +14,9 @@ import com.bank.ces.entitlements.domain.model.AuditEvent;
 import com.bank.ces.entitlements.domain.model.AuditEventType;
 import com.bank.ces.entitlements.domain.model.Entitlement;
 import com.bank.ces.entitlements.domain.model.PaymentType;
+import com.bank.ces.entitlements.domain.model.Usage;
 import com.bank.ces.entitlements.domain.repository.EntitlementRepository;
+import com.bank.ces.entitlements.domain.repository.UsageRepository;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
@@ -23,6 +25,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -33,8 +36,119 @@ class CreateEntitlementUseCaseTest {
   @Mock private EntitlementRepository entitlementRepository;
   @Mock private EntitlementValidator entitlementValidator;
   @Mock private AuditService auditService;
+  @Mock private UsageRepository usageRepository;
 
   @InjectMocks private CreateEntitlementUseCase useCase;
+
+  // ============ Usage Initialization for New Entitlements ============
+
+  @Test
+  @DisplayName("Creating an entitlement initializes a zero usage record for a new account")
+  void shouldInitializeZeroUsageForNewAccount() {
+    CreateEntitlementRequest request =
+        new CreateEntitlementRequest(
+            "Qualia",
+            "3333",
+            "Qualia Shield",
+            List.of("RTP-Send"),
+            PaymentType.RTP,
+            new BigDecimal("5000.00"),
+            new BigDecimal("50000.00"),
+            null);
+
+    when(entitlementRepository.findById("3333-RTP")).thenReturn(Optional.empty());
+    when(usageRepository.findByAccountNumber("3333")).thenReturn(Optional.empty());
+    when(auditService.recordCreateEntitlement(
+            anyString(), anyString(), anyString(), anyString(), anyString()))
+        .thenReturn(mock(AuditEvent.class));
+
+    useCase.execute(request, List.of("Qualia"), "corr-789", "John Doe");
+
+    ArgumentCaptor<Usage> usageCaptor = ArgumentCaptor.forClass(Usage.class);
+    verify(usageRepository).save(usageCaptor.capture());
+    assertEquals("3333", usageCaptor.getValue().accountNumber());
+    assertEquals(0, BigDecimal.ZERO.compareTo(usageCaptor.getValue().usedToday()));
+    assertEquals(2, usageCaptor.getValue().usedToday().scale());
+  }
+
+  @Test
+  @DisplayName("Usage is saved before the entitlement so checks never see an orphaned entitlement")
+  void shouldSaveUsageBeforeEntitlement() {
+    CreateEntitlementRequest request =
+        new CreateEntitlementRequest(
+            "Qualia",
+            "3333",
+            "Qualia Shield",
+            List.of("RTP-Send"),
+            PaymentType.RTP,
+            new BigDecimal("5000.00"),
+            new BigDecimal("50000.00"),
+            null);
+
+    when(entitlementRepository.findById("3333-RTP")).thenReturn(Optional.empty());
+    when(usageRepository.findByAccountNumber("3333")).thenReturn(Optional.empty());
+    when(auditService.recordCreateEntitlement(
+            anyString(), anyString(), anyString(), anyString(), anyString()))
+        .thenReturn(mock(AuditEvent.class));
+
+    useCase.execute(request, List.of("Qualia"), "corr-789", "John Doe");
+
+    InOrder order = inOrder(usageRepository, entitlementRepository);
+    order.verify(usageRepository).save(any(Usage.class));
+    order.verify(entitlementRepository).save(any(Entitlement.class));
+  }
+
+  @Test
+  @DisplayName("Existing usage record for the account is never overwritten on create")
+  void shouldNotOverwriteExistingUsageOnCreate() {
+    CreateEntitlementRequest request =
+        new CreateEntitlementRequest(
+            "Qualia",
+            "1234",
+            "Qualia Shield",
+            List.of("RTP-Send"),
+            PaymentType.RTP,
+            new BigDecimal("5000.00"),
+            new BigDecimal("50000.00"),
+            "D1234");
+
+    when(entitlementRepository.findById("1234-RTP")).thenReturn(Optional.empty());
+    when(usageRepository.findByAccountNumber("1234"))
+        .thenReturn(Optional.of(new Usage("1234", new BigDecimal("240000.00"))));
+    when(auditService.recordCreateEntitlement(
+            anyString(), anyString(), anyString(), anyString(), anyString()))
+        .thenReturn(mock(AuditEvent.class));
+
+    useCase.execute(request, List.of("Qualia"), "corr-123", "John Doe");
+
+    verify(usageRepository, never()).save(any(Usage.class));
+    verify(entitlementRepository).save(any(Entitlement.class));
+  }
+
+  @Test
+  @DisplayName("Usage is not initialized when the create request fails validation")
+  void shouldNotInitializeUsageWhenValidationFails() {
+    CreateEntitlementRequest request =
+        new CreateEntitlementRequest(
+            null,
+            "3333",
+            "Qualia Shield",
+            List.of("RTP-Send"),
+            PaymentType.RTP,
+            new BigDecimal("5000.00"),
+            new BigDecimal("50000.00"),
+            null);
+
+    doThrow(new ValidationException("client is mandatory"))
+        .when(entitlementValidator)
+        .validateCreateRequest(request);
+
+    assertThrows(
+        ValidationException.class,
+        () -> useCase.execute(request, List.of("Qualia"), "corr-123", "John Doe"));
+
+    verify(usageRepository, never()).save(any(Usage.class));
+  }
 
   // ============ AC-048: Successful Creation ============
 
